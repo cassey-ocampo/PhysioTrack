@@ -7,6 +7,8 @@ use App\Models\Measurement;
 use App\Models\Profile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 Route::view('/', 'welcome')->name('welcome');
 Route::view('/help', 'help')->name('help');
