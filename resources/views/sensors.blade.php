@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Sensor Settings | PhysioTrack')
@@ -6,51 +5,47 @@
 
 @section('content')
 
+@php
+    $profile = $profile ?? null;
+    $latest = $latest ?? null;
+    $sensorId = $latest?->sensor_id ?? $profile?->primary_sensor_id ?? null;
+@endphp
+
 <h3 class="section-title">Connected IoT Devices</h3>
 
-<div class="grid">
+@if ($sensorId)
+    <div class="grid">
+        <div class="card">
+            <div class="card-icon">
+                <i data-lucide="radio"></i>
+            </div>
 
+            <h3>{{ $sensorId }}</h3>
+
+            <h2>{{ $latest ? 'Active' : 'Configured' }}</h2>
+
+            <span class="tag">{{ $latest ? 'Recent Reading' : 'Standby' }}</span>
+
+            <br><br>
+
+            <p>Device ID: {{ $sensorId }}</p>
+            <p>Last Sync: {{ $latest?->created_at ? $latest->created_at->diffForHumans() : 'No readings yet' }}</p>
+            @if ($latest)
+                <p>Latest Reading: {{ number_format((float) $latest->height, 0) }} cm &middot; {{ number_format((float) $latest->weight, 1) }} kg</p>
+            @endif
+        </div>
+    </div>
+@else
     <div class="card">
-
         <div class="card-icon">
-            <i data-lucide="radio"></i>
+            <i data-lucide="radio-off"></i>
         </div>
 
-        <h3>PT Sensor One</h3>
+        <h3>No Sensor Connected</h3>
 
-        <h2>Online</h2>
-
-        <span class="tag">Connected</span>
-
-        <br><br>
-
-        <p>Device ID: PT-001</p>
-        <p>Battery: 95%</p>
-        <p>Connection: Bluetooth</p>
-
+        <p>No IoT measurement device is paired or recorded for this account yet.</p>
     </div>
-
-    <div class="card">
-
-        <div class="card-icon">
-            <i data-lucide="radio"></i>
-        </div>
-
-        <h3>PT Sensor Two</h3>
-
-        <h2>Online</h2>
-
-        <span class="tag">Connected</span>
-
-        <br><br>
-
-        <p>Device ID: PT-002</p>
-        <p>Battery: 87%</p>
-        <p>Connection: Bluetooth</p>
-
-    </div>
-
-</div>
+@endif
 
 <div class="card">
 
@@ -64,9 +59,8 @@
     <br>
 
     <p>
-        Sensor readings will eventually be transmitted
-        through an Arduino or ESP32 microcontroller
-        to the PhysioTrack backend.
+        Sensor readings can be transmitted through a microcontroller
+        such as an ESP8266, ESP32, or Arduino to the PhysioTrack backend.
     </p>
 
     <br>

@@ -1,10 +1,18 @@
-
 @extends('layouts.app')
 
 @section('title', 'Goal Targets | PhysioTrack')
 @section('page-title', 'Goal Targets')
 
 @section('content')
+
+@php
+    $goal = $goal ?? $currentGoal ?? null;
+    $goalTitle = data_get($goal, 'goal_type') ?? data_get($goal, 'type') ?? data_get($goal, 'name');
+    $calories = data_get($goal, 'calories') ?? data_get($goal, 'daily_calories');
+    $protein = data_get($goal, 'protein') ?? data_get($goal, 'protein_g');
+    $carbs = data_get($goal, 'carbs') ?? data_get($goal, 'carbohydrates') ?? data_get($goal, 'carbs_g');
+    $fat = data_get($goal, 'fat') ?? data_get($goal, 'fat_g');
+@endphp
 
 <h3 class="section-title">Your Fitness Goals</h3>
 
@@ -37,8 +45,8 @@
     <div class="card">
         <div class="card-icon"><i data-lucide="target"></i></div>
         <h3>Current Goal</h3>
-        <h2>Maintain</h2>
-        <p>Example selected goal</p>
+        <h2>{{ $goalTitle ?: 'Not set yet' }}</h2>
+        <p>{{ $goalTitle ? 'Active selected goal' : 'No goal recorded yet' }}</p>
     </div>
 
 </div>
@@ -51,22 +59,22 @@
 
         <div>
             <h3>Calories</h3>
-            <h2>2,000 kcal</h2>
+            <h2>{{ $calories !== null ? number_format((float) $calories) . ' kcal' : '--' }}</h2>
         </div>
 
         <div>
             <h3>Protein</h3>
-            <h2>100 g</h2>
+            <h2>{{ $protein !== null ? $protein . ' g' : '--' }}</h2>
         </div>
 
         <div>
             <h3>Carbohydrates</h3>
-            <h2>250 g</h2>
+            <h2>{{ $carbs !== null ? $carbs . ' g' : '--' }}</h2>
         </div>
 
         <div>
             <h3>Fat</h3>
-            <h2>65 g</h2>
+            <h2>{{ $fat !== null ? $fat . ' g' : '--' }}</h2>
         </div>
 
     </div>

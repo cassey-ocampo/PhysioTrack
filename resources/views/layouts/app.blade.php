@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +16,15 @@
 <body>
 
 @if (!request()->routeIs('welcome'))
+
+@php
+    $userName = auth()->user()?->name ?? 'PhysioTrack User';
+    $initials = collect(preg_split('/\s+/', trim($userName)))
+        ->filter()
+        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+        ->take(2)
+        ->implode('');
+@endphp
 
 <div class="app-container">
 
@@ -71,9 +79,9 @@
 
         <div class="sidebar-bottom">
             <div class="profile">
-                <div class="avatar">PT</div>
+                <div class="avatar">{{ $initials ?: 'PT' }}</div>
                 <div>
-                    <strong>PhysioTrack User</strong>
+                    <strong>{{ $userName }}</strong>
                     <small>Personal Account</small>
                 </div>
             </div>
