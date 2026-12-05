@@ -78,13 +78,13 @@
         </nav>
 
         <div class="sidebar-bottom">
-            <div class="profile">
+            <a class="profile {{ request()->routeIs('account') ? 'active' : '' }}" href="{{ route('account') }}">
                 <div class="avatar">{{ $initials ?: 'PT' }}</div>
                 <div>
                     <strong>{{ $userName }}</strong>
                     <small>Personal Account</small>
                 </div>
-            </div>
+            </a>
         </div>
 
     </aside>

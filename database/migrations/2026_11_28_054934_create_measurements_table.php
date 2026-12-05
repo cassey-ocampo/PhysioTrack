@@ -11,13 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('measurements', function (Blueprint $table) {
-        $table->id();
-        $table->decimal('height_cm', 5, 2);
-        $table->decimal('weight_kg', 5, 2);
-        $table->decimal('bmi', 5, 2);
-        $table->timestamps();
-    });
+        if (! Schema::hasTable('measurements')) {
+            Schema::create('measurements', function (Blueprint $table) {
+                $table->id();
+                $table->decimal('height', 6, 2);
+                $table->decimal('weight', 6, 2);
+                $table->decimal('bmi', 5, 2)->nullable();
+                $table->string('sensor_id')->default('physiotrack-01');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

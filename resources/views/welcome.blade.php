@@ -4,303 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PhysioTrack | Personal Health</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        :root {
-            --teal-dark: #0f3d3e;
-            --teal-btn: #267b72;
-            --teal-btn-hover: #1e635c;
-            --bg-light: #f4f7f7;
-            --bg-about: #edf3f2;
-            --text-main: #1b2424;
-            --text-muted: #5d6d6d;
-            --border-light: #d9e2e1;
-            --error-bg: #fef2f2;
-            --error-border: #fecaca;
-            --error-text: #b91c1c;
-        }
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-light);
-            color: var(--text-main);
-            line-height: 1.5;
-        }
-        .topbar {
-            background-color: var(--teal-dark);
-            color: #ffffff;
-            padding: 12px 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .brand { display: flex; flex-direction: column; line-height: 1.15; }
-        .brand-name { font-weight: 700; font-size: 16px; }
-        .brand-sub { font-size: 10px; letter-spacing: 0.08em; opacity: 0.85; text-transform: uppercase; }
-        .nav-links { display: flex; gap: 24px; font-size: 14px; }
-        .nav-links a { color: #e6f0ef; text-decoration: none; }
-        .nav-links a:hover { text-decoration: underline; }
-
-        .auth-section {
-            padding: 48px 16px 56px;
-            display: flex;
-            justify-content: center;
-            background-color: var(--bg-light);
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 32px 28px;
-            box-shadow: 0 8px 24px rgba(15, 61, 62, 0.06);
-        }
-        .auth-card h1 { font-size: 24px; text-align: center; margin-bottom: 6px; }
-        .auth-subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 24px; }
-        .error-box {
-            background-color: var(--error-bg);
-            border: 1px solid var(--error-border);
-            color: var(--error-text);
-            border-radius: 8px;
-            padding: 10px 12px;
-            font-size: 13px;
-            margin-bottom: 16px;
-        }
-        .error-box ul { margin-left: 18px; }
-        .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-light);
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        .form-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 18px;
-        }
-        .form-row a { color: var(--teal-btn); text-decoration: none; font-weight: 500; }
-        .btn-primary {
-            width: 100%;
-            padding: 11px;
-            background-color: var(--teal-btn);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-primary:hover { background-color: var(--teal-btn-hover); }
-        .signup-note {
-            margin-top: 18px;
-            text-align: center;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-        .signup-note a { color: var(--teal-btn); font-weight: 600; text-decoration: none; }
-        .hidden { display: none; }
-
-        .about-section {
-            background-color: var(--bg-about);
-            padding: 52px 24px;
-            border-top: 1px solid var(--border-light);
-        }
-        .about-section h2 { text-align: center; font-size: 26px; margin-bottom: 32px; }
-        .about-grid {
-            max-width: 1040px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-        .info-card {
-            background: #ffffff;
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 24px;
-        }
-        .info-card h3 { font-size: 16px; margin-bottom: 10px; }
-        .info-card p { font-size: 13px; color: var(--text-muted); }
-
-        footer {
-            background: #ffffff;
-            border-top: 1px solid var(--border-light);
-            padding: 16px 32px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-        .footer-links { display: flex; gap: 20px; }
-        .footer-links a { color: var(--text-muted); text-decoration: none; }
-    </style>
+    <link rel="stylesheet" href="/physiotrack.css?v={{ filemtime(public_path('physiotrack.css')) }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    @php
-        $showRegister = old('name') !== null || old('password_confirmation') !== null;
-    @endphp
-
-    <header class="topbar">
-        <div class="brand">
-            <span class="brand-name">PhysioTrack</span>
-            <span class="brand-sub">Personal Health</span>
-        </div>
+<div class="pt-welcome-shell">
+    <header class="navbar">
+        <a class="brand" href="{{ route('welcome') }}">
+            <span class="brand-logo"><i data-lucide="activity" style="width:34px;height:34px"></i></span>
+            <span class="brand-name"><h2>PhysioTrack</h2><span>PERSONAL HEALTH</span></span>
+        </a>
         <nav class="nav-links">
-            <a href="#about">Product</a>
-            <a href="#about">Security</a>
-            <a href="{{ route('help') }}">Contact Support</a>
+            @auth
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+            @else
+                <a href="{{ route('login.page') }}" style="background:#fff;color:#18383c;padding:10px 24px;border-radius:8px">Log in</a>
+                <a href="{{ route('scan') }}" style="background:#278f80;color:#fff;padding:10px 24px;border-radius:8px">Scan as guest</a>
+            @endauth
         </nav>
     </header>
 
     <main>
-        <section class="auth-section">
-            <div class="auth-card">
-                <div id="login-panel" class="{{ $showRegister ? 'hidden' : '' }}">
-                    <h1>Welcome back</h1>
-                    <p class="auth-subtitle">Sign in with your account to access your workspace.</p>
-
-                    @if ($errors->any() && ! $showRegister)
-                        <div class="error-box">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-                        <div class="form-group">
-                            <label for="login-email">Email address</label>
-                            <input id="login-email" name="email" type="email" value="{{ old('email') }}" class="form-control" placeholder="name@company.com" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="login-password">Password</label>
-                            <input id="login-password" name="password" type="password" class="form-control" placeholder="••••••••" required>
-                        </div>
-
-                        <div class="form-row">
-                            <label><input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}> Remember me</label>
-                            <a href="{{ route('help') }}">Forgot password?</a>
-                        </div>
-
-                        <button type="submit" class="btn-primary">Sign In</button>
-                    </form>
-
-                    <p class="signup-note">
-                        Don't have an account?
-                        <a href="#register" id="switch-to-register">Create an account</a>
-                    </p>
+        <section class="login-section" style="align-items:center;min-height:520px;padding-top:70px;padding-bottom:70px">
+            <div style="width:100%;max-width:1080px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:70px">
+                <div>
+                    <p style="color:#278f80;font-size:11px;font-weight:800;letter-spacing:.12em;margin-bottom:18px">PERSONAL HEALTH, SIMPLIFIED</p>
+                    <h1 style="font-size:48px;line-height:1.12;margin-bottom:18px;max-width:620px">Your health journey<br>starts with one scan.</h1>
+                    <p style="font-size:16px;color:#71898b;max-width:560px;margin-bottom:24px">Get a quick view of your body mass index. Step onto the sensor, add your age, and see your BMI.</p>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap">
+                        <a class="signin-button" href="{{ route('scan') }}" style="width:auto;height:auto;text-decoration:none;padding:12px 20px">Check my BMI</a>
+                        <a href="{{ route('login.page') }}" style="border:1px solid #dce7e5;border-radius:8px;background:#fff;color:#294447;text-decoration:none;padding:11px 20px;font-size:14px;font-weight:600">Log in to my account</a>
+                    </div>
+                    <p style="font-size:12px;color:#91a5a5;margin-top:20px">Guest access shows BMI only. Your dashboard stays private.</p>
                 </div>
-
-                <div id="register-panel" class="{{ $showRegister ? '' : 'hidden' }}">
-                    <h1>Create an account</h1>
-                    <p class="auth-subtitle">Register first to unlock your PhysioTrack workspace.</p>
-
-                    @if ($errors->any() && $showRegister)
-                        <div class="error-box">
-                            <ul>
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <form method="POST" action="{{ route('register') }}">
-                        @csrf
-                        <div class="form-group">
-                            <label for="register-name">Full name</label>
-                            <input id="register-name" name="name" type="text" value="{{ old('name') }}" class="form-control" placeholder="Alex Rivera" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="register-email">Email address</label>
-                            <input id="register-email" name="email" type="email" value="{{ old('email') }}" class="form-control" placeholder="name@company.com" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="register-password">Password (min. 8 characters)</label>
-                            <input id="register-password" name="password" type="password" class="form-control" placeholder="••••••••" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="register-password-confirmation">Confirm password</label>
-                            <input id="register-password-confirmation" name="password_confirmation" type="password" class="form-control" placeholder="••••••••" required>
-                        </div>
-
-                        <button type="submit" class="btn-primary">Create Account</button>
-                    </form>
-
-                    <p class="signup-note">
-                        Already have an account?
-                        <a href="#login" id="switch-to-login">Sign in</a>
-                    </p>
-                </div>
+                <aside style="background:#103438;border-radius:18px;color:#fff;padding:38px 36px;min-height:320px">
+                    <p style="font-size:28px;line-height:1.25;font-weight:700">One scan.<br>One clear number.</p>
+                    <div style="margin-top:48px">
+                        <p style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#b7cdca">Body Mass Index</p>
+                        <p style="font-size:13px;color:#c4d5d2;margin-top:10px;max-width:420px">A numerical estimate of body fat based on a person's height and weight. Healthcare providers use it as a general screening tool for body size.</p>
+                    </div>
+                </aside>
             </div>
         </section>
 
         <section id="about" class="about-section">
             <h2>About PhysioTrack</h2>
-            <div class="about-grid">
-                <article class="info-card">
-                    <h3>Objectives</h3>
-                    <p>PhysioTrack streamlines body composition assessment by automatically measuring height and weight via integrated sensors. By instantly calculating BMI and matching results with user goals, the system provides personalized fitness and health recommendations in real time.</p>
-                </article>
-                <article class="info-card">
-                    <h3>How it Works</h3>
-                    <p>Step onto the measurement platform equipped with ultrasonic and load cell sensors. The microcontroller processes raw sensor inputs, automatically computes your BMI, and displays your data alongside targeted health suggestions on an intuitive digital interface.</p>
-                </article>
-                <article class="info-card">
-                    <h3>Data Privacy &amp; Reliability</h3>
-                    <p>Data privacy and accuracy are core to PhysioTrack. Calibrated sensor readings ensure precise measurements, while secure local data transmission protects individual biometric logs to keep user health information confidential and safe.</p>
-                </article>
+            <div class="about-cards">
+                <article class="about-card"><div class="about-icon"><i data-lucide="activity"></i></div><h3>Objectives</h3><p>PhysioTrack streamlines body composition assessment by automatically measuring height and weight through integrated sensors.</p></article>
+                <article class="about-card"><div class="about-icon"><i data-lucide="zap"></i></div><h3>How it Works</h3><p>Step onto the measurement platform equipped with ultrasonic and load cell sensors. Your readings are processed and displayed in real time.</p></article>
+                <article class="about-card"><div class="about-icon"><i data-lucide="shield-check"></i></div><h3>Data Privacy &amp; Reliability</h3><p>Calibrated sensor readings provide accurate results while secure account access protects individual health information.</p></article>
             </div>
         </section>
     </main>
 
-    <footer>
-        <div>&copy; 2026 PhysioTrack Health Systems, Inc. All rights reserved.</div>
-        <div class="footer-links">
-            <a href="{{ route('help') }}">Privacy Policy</a>
-            <a href="{{ route('help') }}">Terms of Service</a>
-            <a href="{{ route('help') }}">Trust Center</a>
-        </div>
+    <footer class="footer">
+        <p>&copy; 2026 PhysioTrack Health Systems, Inc. All rights reserved.</p>
+        <div class="footer-links"><a href="{{ route('help') }}">Privacy Policy</a><a href="{{ route('help') }}">Terms of Service</a></div>
     </footer>
-
-    <script>
-        (function () {
-            const loginPanel = document.getElementById('login-panel');
-            const registerPanel = document.getElementById('register-panel');
-            const toRegister = document.getElementById('switch-to-register');
-            const toLogin = document.getElementById('switch-to-login');
-
-            if (toRegister) {
-                toRegister.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    loginPanel.classList.add('hidden');
-                    registerPanel.classList.remove('hidden');
-                });
-            }
-
-            if (toLogin) {
-                toLogin.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    registerPanel.classList.add('hidden');
-                    loginPanel.classList.remove('hidden');
-                });
-            }
-        })();
-    </script>
+</div>
+<script>lucide.createIcons();</script>
 </body>
 </html>

@@ -6,6 +6,7 @@ use App\Models\Goal;
 use App\Models\Measurement;
 use App\Models\Profile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class MeasurementController extends Controller
 {
@@ -21,13 +22,17 @@ class MeasurementController extends Controller
         $previous = Measurement::where('user_id', $userId)->latest()->skip(1)->first();
         $weightDelta = ($latest && $previous) ? round($latest->weight - $previous->weight, 1) : null;
 
-        $weight = (float) ($latest?->weight ?? $profile?->weight_kg ?? 70);
-        $height = (float) ($latest?->height ?? $profile?->height_cm ?? 170);
+        $weight = $latest ? (float) $latest->weight : null;
+        $height = $latest ? (float) $latest->height : null;
+        $age = $profile?->birth_date ? Carbon::parse($profile->birth_date)->age : null;
 
-        $bmr = (10 * $weight) + (6.25 * $height) - (5 * 25) + 5;
-        $maintenanceKcal = round($bmr * 1.375);
+        $macroPlans = [];
 
-        $macroPlans = [
+        if ($latest && $height && $weight && $age !== null) {
+            $bmr = (10 * $weight) + (6.25 * $height) - (5 * $age) + 5;
+            $maintenanceKcal = round($bmr * 1.375);
+
+            $macroPlans = [
             [
                 'key' => 'lose_fat',
                 'title' => 'Lose Fat',
@@ -58,7 +63,8 @@ class MeasurementController extends Controller
                 'fats' => round(($maintenanceKcal + 350) * 0.25 / 9),
                 'carbs' => round((($maintenanceKcal + 350) - (($weight * 2.2 * 4) + (($maintenanceKcal + 350) * 0.25))) / 4),
             ],
-        ];
+            ];
+        }
 
         return view('dashboard', compact('profile', 'latest', 'recent', 'goal', 'weightDelta', 'macroPlans'));
     }

@@ -37,7 +37,7 @@
 <div class="m-page">
     <div class="scan-card">
         <div class="scan-left">
-            <div class="scan-tag">{{ $latest ? 'Sensor Connected' : 'Sensor Standby' }}</div>
+            <div class="scan-tag">Sensor Disconnected</div>
             <div class="scan-box">
                 <div style="font-weight:700;">{{ $sensorId ?? 'No sensor connected' }}</div>
                 <div class="muted">{{ $latest ? 'Last reading ' . $latest->created_at?->diffForHumans() : 'Awaiting sensor data' }}</div>

@@ -15,6 +15,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'birth_date' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:' . now()->subYears(120)->toDateString()],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -24,12 +25,12 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        if (! Profile::exists()) {
-            Profile::create([
-                'name' => $validated['name'],
-                'primary_sensor_id' => 'physiotrack-01',
-            ]);
-        }
+        Profile::create([
+            'user_id' => $user->id,
+            'name' => $validated['name'],
+            'birth_date' => $validated['birth_date'],
+            'primary_sensor_id' => 'physiotrack-01',
+        ]);
 
         Auth::login($user);
         $request->session()->regenerate();

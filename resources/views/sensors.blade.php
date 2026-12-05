@@ -6,67 +6,22 @@
 @section('content')
 
 @php
-    $profile = $profile ?? null;
-    $latest = $latest ?? null;
-    $sensorId = $latest?->sensor_id ?? $profile?->primary_sensor_id ?? null;
+    $sensors = [
+        ['Ultrasonic Sensor', 'Measures height', 'ruler'],
+        ['Load Cell Sensor', 'Measures weight', 'scale'],
+    ];
 @endphp
 
-<h3 class="section-title">Connected IoT Devices</h3>
-
-@if ($sensorId)
-    <div class="grid">
-        <div class="card">
-            <div class="card-icon">
-                <i data-lucide="radio"></i>
-            </div>
-
-            <h3>{{ $sensorId }}</h3>
-
-            <h2>{{ $latest ? 'Active' : 'Configured' }}</h2>
-
-            <span class="tag">{{ $latest ? 'Recent Reading' : 'Standby' }}</span>
-
-            <br><br>
-
-            <p>Device ID: {{ $sensorId }}</p>
-            <p>Last Sync: {{ $latest?->created_at ? $latest->created_at->diffForHumans() : 'No readings yet' }}</p>
-            @if ($latest)
-                <p>Latest Reading: {{ number_format((float) $latest->height, 0) }} cm &middot; {{ number_format((float) $latest->weight, 1) }} kg</p>
-            @endif
-        </div>
-    </div>
-@else
-    <div class="card">
-        <div class="card-icon">
-            <i data-lucide="radio-off"></i>
-        </div>
-
-        <h3>No Sensor Connected</h3>
-
-        <p>No IoT measurement device is paired or recorded for this account yet.</p>
-    </div>
-@endif
-
-<div class="card">
-
-    <h3 class="section-title">Sensor Information</h3>
-
-    <p>
-        PhysioTrack uses connected measurement sensors to
-        collect body measurement information.
-    </p>
-
-    <br>
-
-    <p>
-        Sensor readings can be transmitted through a microcontroller
-        such as an ESP8266, ESP32, or Arduino to the PhysioTrack backend.
-    </p>
-
-    <br>
-
-    <span class="tag">IoT Monitoring System</span>
-
+<style>
+.sensor-list{display:grid;gap:12px}.sensor-card{background:#fff;border:1px solid #dce7e5;border-radius:10px;padding:18px}.sensor-card-head{display:flex;align-items:center;gap:12px}.sensor-card h3{font-size:14px}.sensor-card p{font-size:11px;color:#647573}.sensor-icon{width:36px;height:36px;border-radius:8px;background:#edf3f2;color:#278f80;display:flex;align-items:center;justify-content:center}.sensor-status{display:flex;gap:8px;align-items:center;color:#647573;font-size:11px;border-top:1px solid #edf2f1;margin-top:14px;padding-top:12px}.sensor-status::before{content:'';width:7px;height:7px;border-radius:50%;background:#a6b2b0}
+</style>
+<div class="sensor-list">
+    @foreach($sensors as [$name, $function, $icon])
+    <article class="sensor-card">
+        <div class="sensor-card-head"><div class="sensor-icon"><i data-lucide="{{ $icon }}"></i></div><div><h3>{{ $name }}</h3><p>{{ $function }}</p></div></div>
+        <div class="sensor-status">Not connected</div>
+    </article>
+    @endforeach
 </div>
 
 @endsection

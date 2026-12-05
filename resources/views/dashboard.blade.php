@@ -3,7 +3,7 @@
     $goal = $goal ?? null;
     $latest = $latest ?? null;
     $recent = $recent ?? collect();
-    $heightCm = $heightCm ?? ($latest?->height ?? $profile?->height_cm);
+    $heightCm = $heightCm ?? $latest?->height;
     $weightKg = $weightKg ?? $latest?->weight;
     $bmi = $bmi ?? $latest?->bmi;
     $weightDelta = $weightDelta ?? null;
@@ -184,7 +184,7 @@
 
     <div class="scan-banner">
         <div class="sensor-pane">
-            <div class="sensor-badge">{{ $latest ? 'Sensor Connected' : 'Sensor Standby' }}</div>
+            <div class="sensor-badge">Sensor Disconnected</div>
             <div class="sensor-box">
                 <div class="sensor-title">{{ $latest?->sensor_id ?? ($profile?->primary_sensor_id ?? 'No sensor assigned') }}</div>
                 <div class="sensor-meta">Ultrasonic + Load Cell Node</div>

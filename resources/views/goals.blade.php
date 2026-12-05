@@ -4,81 +4,38 @@
 @section('page-title', 'Goal Targets')
 
 @section('content')
-
 @php
     $goal = $goal ?? $currentGoal ?? null;
-    $goalTitle = data_get($goal, 'goal_type') ?? data_get($goal, 'type') ?? data_get($goal, 'name');
-    $calories = data_get($goal, 'calories') ?? data_get($goal, 'daily_calories');
-    $protein = data_get($goal, 'protein') ?? data_get($goal, 'protein_g');
-    $carbs = data_get($goal, 'carbs') ?? data_get($goal, 'carbohydrates') ?? data_get($goal, 'carbs_g');
-    $fat = data_get($goal, 'fat') ?? data_get($goal, 'fat_g');
+    $goalType = data_get($goal, 'goal_type');
+    $macroPlans = $macroPlans ?? [];
+    $latest = $latest ?? null;
 @endphp
-
-<h3 class="section-title">Your Fitness Goals</h3>
-
-<div class="grid">
-
-    <div class="card">
-        <div class="card-icon"><i data-lucide="trending-down"></i></div>
-        <h3>Lose Fat</h3>
-        <p>Focus on gradual fat reduction and balanced nutrition.</p>
-        <br>
-        <span class="tag">Goal Option</span>
+<style>
+.goals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.goal-card{background:#fff;border:1px solid #dce7e5;border-radius:12px;padding:18px;min-height:215px}.goal-card.active{border:2px solid #278f80}.goal-head{display:flex;justify-content:space-between;align-items:flex-start}.goal-icon{width:32px;height:32px;border-radius:8px;background:#edf3f2;color:#278f80;display:flex;align-items:center;justify-content:center}.goal-card h3{font-size:15px;margin:14px 0 4px}.goal-card p{font-size:11px;color:#647573}.goal-kcal{font-size:24px;font-weight:700;margin-top:14px}.goal-kcal span{font-size:11px;color:#647573}.macros{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #edf2f1;margin-top:12px;padding-top:10px;gap:8px;font-size:11px;color:#647573}.macros strong{display:block;color:#18383c;font-size:14px;margin-top:3px}.goal-btn{width:100%;margin-top:14px;border:1px solid #dce7e5;background:#fff;border-radius:8px;padding:9px;font-size:12px;font-weight:600;cursor:pointer}.goal-card.active .goal-btn{background:#278f80;border-color:#278f80;color:#fff}@media(max-width:900px){.goals-grid{grid-template-columns:1fr}}
+</style>
+<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Estimated daily macros</h3><span style="font-size:11px;color:#278f80">Maintaining selected</span></div>
+    @if ($latest && count($macroPlans))
+    <div class="goals-grid">
+        @foreach($macroPlans as $plan)
+        @php $active = $goalType ? $goalType === $plan['key'] : $plan['key'] === 'maintain'; @endphp
+        <form class="goal-card {{ $active?'active':'' }}" method="POST" action="{{ route('goals.update') }}">
+            @csrf
+            <input type="hidden" name="goal_type" value="{{ $plan['key'] }}"><input type="hidden" name="daily_calories" value="{{ $plan['calories'] }}"><input type="hidden" name="daily_protein_g" value="{{ $plan['protein'] }}"><input type="hidden" name="daily_carbs_g" value="{{ $plan['carbs'] }}"><input type="hidden" name="daily_fats_g" value="{{ $plan['fats'] }}">
+            <div class="goal-head"><div class="goal-icon"><i data-lucide="{{ $plan['icon'] }}"></i></div></div>
+            <h3>{{ $plan['title'] }}</h3><p>{{ $plan['subtitle'] }}</p>
+            <div class="goal-kcal">{{ number_format($plan['calories']) }} <span>kcal</span></div><div style="font-size:10px;color:#647573">{{ $plan['badge'] }}</div>
+            <div class="macros"><div>Protein<strong>{{ $plan['protein'] }} g</strong></div><div>Carbs<strong>{{ $plan['carbs'] }} g</strong></div><div>Fats<strong>{{ $plan['fats'] }} g</strong></div></div>
+            <button class="goal-btn" type="submit">{{ $active?'Selected goal':'Choose '.strtolower($plan['title']) }}</button>
+        </form>
+        @endforeach
     </div>
-
-    <div class="card">
-        <div class="card-icon"><i data-lucide="scale"></i></div>
-        <h3>Maintain</h3>
-        <p>Maintain your current weight and healthy habits.</p>
-        <br>
-        <span class="tag">Goal Option</span>
+    @else
+    <div style="background:#fff;border:1px solid #dce7e5;border-radius:12px;padding:32px;text-align:center;max-width:680px">
+        <h3 style="margin-bottom:8px">Complete a body scan first</h3>
+        <p style="font-size:13px;color:#647573;margin-bottom:18px">Daily macros and goal targets require your age, height, and weight.</p>
+        <a class="goal-btn" style="display:inline-block;text-decoration:none;width:auto;padding:10px 16px;color:#fff;background:#278f80;border-color:#278f80" href="{{ route('measurements') }}">Go to measurements</a>
     </div>
-
-    <div class="card">
-        <div class="card-icon"><i data-lucide="trending-up"></i></div>
-        <h3>Bulk</h3>
-        <p>Support muscle development with appropriate nutrition.</p>
-        <br>
-        <span class="tag">Goal Option</span>
-    </div>
-
-    <div class="card">
-        <div class="card-icon"><i data-lucide="target"></i></div>
-        <h3>Current Goal</h3>
-        <h2>{{ $goalTitle ?: 'Not set yet' }}</h2>
-        <p>{{ $goalTitle ? 'Active selected goal' : 'No goal recorded yet' }}</p>
-    </div>
-
+    @endif
 </div>
-
-<div class="card">
-
-    <h3 class="section-title">Daily Nutrition Targets</h3>
-
-    <div class="grid">
-
-        <div>
-            <h3>Calories</h3>
-            <h2>{{ $calories !== null ? number_format((float) $calories) . ' kcal' : '--' }}</h2>
-        </div>
-
-        <div>
-            <h3>Protein</h3>
-            <h2>{{ $protein !== null ? $protein . ' g' : '--' }}</h2>
-        </div>
-
-        <div>
-            <h3>Carbohydrates</h3>
-            <h2>{{ $carbs !== null ? $carbs . ' g' : '--' }}</h2>
-        </div>
-
-        <div>
-            <h3>Fat</h3>
-            <h2>{{ $fat !== null ? $fat . ' g' : '--' }}</h2>
-        </div>
-
-    </div>
-
-</div>
-
 @endsection

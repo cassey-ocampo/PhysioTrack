@@ -6,90 +6,12 @@
 
 @section('content')
 
-<h3 class="section-title">How Can We Help You?</h3>
-
-<div class="grid">
-
-    <div class="card">
-        <div class="card-icon">
-            <i data-lucide="book-open"></i>
-        </div>
-
-        <h3>User Guide</h3>
-
-        <p>
-            Learn how to navigate the PhysioTrack
-            dashboard and understand its features.
-        </p>
-    </div>
-
-    <div class="card">
-        <div class="card-icon">
-            <i data-lucide="radio"></i>
-        </div>
-
-        <h3>Sensor Support</h3>
-
-        <p>
-            Learn about sensor connections,
-            device status, and data monitoring.
-        </p>
-    </div>
-
-    <div class="card">
-        <div class="card-icon">
-            <i data-lucide="database"></i>
-        </div>
-
-        <h3>Measurements</h3>
-
-        <p>
-            Understand your recorded measurements
-            and measurement history.
-        </p>
-    </div>
-
-    <div class="card">
-        <div class="card-icon">
-            <i data-lucide="message-circle"></i>
-        </div>
-
-        <h3>Contact Support</h3>
-
-        <p>
-            Contact the PhysioTrack development
-            team for assistance.
-        </p>
-    </div>
-
-</div>
-
-<div class="card">
-
-    <h3 class="section-title">Frequently Asked Questions</h3>
-
-    <h3>1. What is PhysioTrack?</h3>
-    <p>
-        PhysioTrack is an IoT-based health measurement
-        and tracking platform.
-    </p>
-
-    <br>
-
-    <h3>2. How do sensors work?</h3>
-    <p>
-        Connected sensors collect measurement data
-        and transmit it to the system.
-    </p>
-
-    <br>
-
-    <h3>3. Where can I see my measurements?</h3>
-    <p>
-        Visit the Measurements page to view
-        your measurement records.
-    </p>
-
+<style>.help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.help-card{background:#fff;border:1px solid #dce7e5;border-radius:10px;padding:22px}.help-card h3{font-size:13px;margin:14px 0 8px}.help-card p{font-size:13px;font-weight:700}.help-icon{width:34px;height:34px;border-radius:8px;background:#edf3f2;color:#278f80;display:flex;align-items:center;justify-content:center}@media(max-width:800px){.help-grid{grid-template-columns:1fr}}</style>
+<h3 style="margin-bottom:12px">Contact Info</h3>
+<div class="help-grid">
+    <article class="help-card"><div class="help-icon"><i data-lucide="mail"></i></div><h3>Email</h3><p>physiotracking@gmail.com</p></article>
+    <article class="help-card"><div class="help-icon"><i data-lucide="phone"></i></div><h3>Number</h3><p>09894375922</p></article>
+    <article class="help-card"><div class="help-icon"><i data-lucide="mail"></i></div><h3>Email</h3><p>physiotracking@gmail.com</p></article>
 </div>
 
 @endsection
