@@ -213,7 +213,7 @@
             <div class="m-card">
                 <div class="m-label">Height</div>
                 <div class="m-val">{{ $heightCm !== null ? number_format((float) $heightCm, 0) : '--' }} <span>cm</span></div>
-                <div class="m-foot">Latest ultrasonic reading</div>
+                <div class="m-foot">{{ $latest ? 'Latest scan or manual reading' : 'Saved profile height' }}</div>
             </div>
 
             <div class="m-card">
@@ -223,7 +223,7 @@
                     @if ($weightDelta !== null)
                         {{ ($weightDelta > 0 ? '+' : '') . $weightDelta }} kg vs prior scan
                     @else
-                        Latest load cell reading
+                        Latest scan or manual reading
                     @endif
                 </div>
             </div>
@@ -246,7 +246,9 @@
                     <span class="m-val">{{ $bmi !== null ? number_format((float) $bmi, 1) : '--' }}</span>
                     @if ($bmi !== null)
                         <span class="bmi-status">
-                            @if ($bmi < 18.5) Underweight
+                            @if ($age !== null && $age < 18) BMI-for-age interpretation needed
+                            @elseif ($age === null) Add birth date for interpretation
+                            @elseif ($bmi < 18.5) Underweight
                             @elseif ($bmi < 25) Healthy range
                             @elseif ($bmi < 30) Overweight
                             @else Obese range
@@ -277,6 +279,7 @@
                 @endif
             </div>
         </div>
+        <p class="dash-sub">Estimates use age, height, weight, the selected Mifflin–St Jeor formula, and a light-activity multiplier.</p>
 
         @if (count($macroPlans) > 0)
             <div class="macros-grid {{ $activePlanKey ? 'single-mode' : '' }}">
@@ -334,7 +337,7 @@
             </div>
         @else
             <div class="macros-empty">
-                No macro estimates yet. Record a measurement or set a goal to generate daily macro targets.
+                No estimates yet. Save a weight measurement, your birth date, and a calorie formula in Account to generate daily macro targets.
             </div>
         @endif
     </div>

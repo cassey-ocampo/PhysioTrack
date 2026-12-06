@@ -5,11 +5,10 @@ use App\Http\Controllers\MeasurementController;
 use App\Models\Goal;
 use App\Models\Measurement;
 use App\Models\Profile;
+use App\Services\MacroPlanCalculator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('welcome');
 Route::view('/scan', 'scan')->name('scan');
@@ -30,24 +29,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [MeasurementController::class, 'dashboard'])->name('dashboard');
     Route::get('/measurements', [MeasurementController::class, 'measurements'])->name('measurements');
 
-    Route::get('/goals', function () {
+    Route::get('/goals', function (MacroPlanCalculator $macroPlanCalculator) {
         $userId = auth()->id();
         $profile = Profile::where('user_id', $userId)->first();
         $latest = Measurement::where('user_id', $userId)->latest()->first();
+        $heightCm = $latest ? (float) $latest->height : ($profile?->height_cm !== null ? (float) $profile->height_cm : null);
+        $weightKg = $latest ? (float) $latest->weight : null;
+        $age = $profile?->birth_date ? Carbon::parse($profile->birth_date)->age : null;
         $macroPlans = [];
 
-        if ($latest && $profile?->birth_date) {
-            $weight = (float) $latest->weight;
-            $height = (float) $latest->height;
-            $age = Carbon::parse($profile->birth_date)->age;
-            $bmr = (10 * $weight) + (6.25 * $height) - (5 * $age) + 5;
-            $maintenanceKcal = round($bmr * 1.375);
-
-            $macroPlans = [
-                ['key' => 'lose_fat', 'title' => 'Lose Fat', 'subtitle' => 'A steady caloric deficit that protects muscle', 'badge' => '-500 kcal', 'calories' => max(1200, $maintenanceKcal - 500), 'protein' => round($weight * 2.0), 'carbs' => round((($maintenanceKcal - 500) - (($weight * 2.0 * 4) + (($maintenanceKcal - 500) * 0.25))) / 4), 'fats' => round(($maintenanceKcal - 500) * 0.25 / 9), 'icon' => 'trending-down'],
-                ['key' => 'maintain', 'title' => 'Maintain', 'subtitle' => 'Balanced energy for stable weight and recovery', 'badge' => 'Baseline', 'calories' => $maintenanceKcal, 'protein' => round($weight * 1.8), 'carbs' => round(($maintenanceKcal - (($weight * 1.8 * 4) + ($maintenanceKcal * 0.28))) / 4), 'fats' => round($maintenanceKcal * 0.28 / 9), 'icon' => 'scale'],
-                ['key' => 'bulk', 'title' => 'Bulk', 'subtitle' => 'A caloric surplus to support strength and muscle', 'badge' => '+350 kcal', 'calories' => $maintenanceKcal + 350, 'protein' => round($weight * 2.2), 'carbs' => round((($maintenanceKcal + 350) - (($weight * 2.2 * 4) + (($maintenanceKcal + 350) * 0.25))) / 4), 'fats' => round(($maintenanceKcal + 350) * 0.25 / 9), 'icon' => 'trending-up'],
-            ];
+        if ($weightKg && $heightCm && $age !== null && $age >= 18 && in_array($profile?->bmr_sex, ['male', 'female'], true)) {
+            $macroPlans = $macroPlanCalculator->calculate($weightKg, $heightCm, $age, $profile->bmr_sex);
         }
 
         return view('goals', [
@@ -112,14 +104,18 @@ Route::middleware('auth')->group(function () {
 
         return view('account', [
             'profile' => Profile::where('user_id', $userId)->first(),
+            'latest' => Measurement::where('user_id', $userId)->latest()->first(),
         ]);
     })->name('account');
+
+    Route::post('/measurements/manual', [MeasurementController::class, 'storeManual'])->name('measurements.manual.store');
 
     Route::post('/account', function (Request $request) {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'birth_date' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:' . now()->subYears(120)->toDateString()],
+            'birth_date' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:'.now()->subYears(120)->toDateString()],
             'height_cm' => ['nullable', 'numeric', 'min:50', 'max:300'],
+            'bmr_sex' => ['nullable', 'in:male,female'],
             'primary_sensor_id' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -131,6 +127,7 @@ Route::middleware('auth')->group(function () {
             $profile->update([
                 'name' => $validated['name'],
                 'birth_date' => $validated['birth_date'],
+                'bmr_sex' => $validated['bmr_sex'] ?? null,
                 'height_cm' => $validated['height_cm'] ?: null,
                 'primary_sensor_id' => $validated['primary_sensor_id'] ?: 'physiotrack-01',
             ]);
@@ -138,6 +135,7 @@ Route::middleware('auth')->group(function () {
             Profile::create([
                 'name' => $validated['name'],
                 'birth_date' => $validated['birth_date'],
+                'bmr_sex' => $validated['bmr_sex'] ?? null,
                 'height_cm' => $validated['height_cm'] ?: null,
                 'primary_sensor_id' => $validated['primary_sensor_id'] ?: 'physiotrack-01',
                 'user_id' => $user->id,

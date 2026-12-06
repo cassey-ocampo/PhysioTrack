@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>@yield('title', 'PhysioTrack')</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
 
     <link rel="stylesheet" href="/physiotrack.css?v={{ filemtime(public_path('physiotrack.css')) }}">
 
@@ -31,9 +32,7 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <div class="brand-icon">
-                <i data-lucide="activity"></i>
-            </div>
+            <img class="brand-icon" src="/physiotrack-logo.png" alt="PhysioTrack">
             <span>PhysioTrack</span>
         </div>
 

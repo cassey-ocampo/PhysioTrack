@@ -31,7 +31,25 @@
     table.t { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     table.t th { text-align: left; font-size: 11px; color: #7a8b89; text-transform: uppercase; padding: 8px; border-bottom: 1px solid #edf2f1; }
     table.t td { padding: 10px 8px; border-bottom: 1px solid #f3f6f5; }
+    .trend-section { display: flex; flex-direction: column; gap: 14px; }
+    .trend-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .trend-stat, .trend-card { background: #fff; border: 1px solid #dce7e5; border-radius: 12px; padding: 16px; }
+    .trend-stat-label { color: #647573; font-size: 12px; }
+    .trend-stat-value { color: #18383c; font-size: 23px; font-weight: 700; margin: 7px 0 3px; }
+    .trend-stat-note { color: #7a8b89; font-size: 11px; }
+    .trend-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .trend-card h4 { font-size: 15px; margin-bottom: 3px; }
+    .trend-card .muted { margin-bottom: 8px; }
+    .trend-chart { display: block; width: 100%; height: auto; overflow: visible; }
+    .trend-gridline { stroke: #edf2f1; stroke-width: 1; }
+    .trend-axis-label { fill: #7a8b89; font-size: 11px; }
+    .trend-date-label { fill: #647573; font-size: 11px; }
+    .trend-line { fill: none; stroke: #1d7369; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .trend-point { fill: #fff; stroke: #1d7369; stroke-width: 3; }
+    .trend-empty { color: #647573; font-size: 13px; padding: 28px 8px; text-align: center; }
     @media (max-width: 960px) { .scan-card { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 760px) { .trend-charts { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .trend-summary { grid-template-columns: 1fr; } }
 </style>
 
 <div class="m-page">
@@ -79,6 +97,92 @@
             </div>
         </div>
     </div>
+
+    <section class="trend-section" aria-labelledby="trend-heading">
+        <div>
+            <h3 id="trend-heading">Progress at a glance</h3>
+            <p class="muted">Changes from the earliest to the latest of your 12 most recent readings.</p>
+        </div>
+
+        <div class="trend-summary">
+            <article class="trend-stat">
+                <div class="trend-stat-label">Total recorded scans</div>
+                <div class="trend-stat-value">{{ number_format($measurements->total()) }}</div>
+                <div class="trend-stat-note">Across your measurement history</div>
+            </article>
+            <article class="trend-stat">
+                <div class="trend-stat-label">Weight change</div>
+                <div class="trend-stat-value">
+                    @if ($trendChanges['weight'] !== null)
+                        {{ $trendChanges['weight'] > 0 ? '+' : '' }}{{ number_format($trendChanges['weight'], 1) }} kg
+                    @else
+                        --
+                    @endif
+                </div>
+                <div class="trend-stat-note">
+                    @if ($trendChanges['weight'] !== null)
+                        Across the readings shown
+                    @elseif ($trendMeasurements->isEmpty())
+                        Record a scan to start comparing
+                    @else
+                        Add another reading to compare
+                    @endif
+                </div>
+            </article>
+            <article class="trend-stat">
+                <div class="trend-stat-label">BMI change</div>
+                <div class="trend-stat-value">
+                    @if ($trendChanges['bmi'] !== null)
+                        {{ $trendChanges['bmi'] > 0 ? '+' : '' }}{{ number_format($trendChanges['bmi'], 1) }} pts
+                    @else
+                        --
+                    @endif
+                </div>
+                <div class="trend-stat-note">
+                    @if ($trendChanges['bmi'] !== null)
+                        Across readings with a BMI value
+                    @elseif ($bmiTrendMeasurements->isEmpty())
+                        Record a scan with a BMI value to start comparing
+                    @else
+                        Add another reading with a BMI value to compare
+                    @endif
+                </div>
+            </article>
+        </div>
+
+        <div class="trend-charts">
+            @foreach ($trendCharts as $trend)
+                <article class="trend-card">
+                    <h4>{{ $trend['title'] }}</h4>
+                    <p class="muted">{{ $trend['description'] }}</p>
+                    @if (count($trend['chart']['points']) > 0)
+                        <svg class="trend-chart" viewBox="0 0 360 232" role="img" aria-label="{{ $trend['title'] }}">
+                            @foreach ($trend['chart']['ticks'] as $tick)
+                                <line class="trend-gridline" x1="50" y1="{{ $tick['y'] }}" x2="350" y2="{{ $tick['y'] }}" />
+                                <text class="trend-axis-label" x="42" y="{{ $tick['y'] + 4 }}" text-anchor="end">{{ number_format($tick['value'], 1) }}</text>
+                            @endforeach
+                            @if (count($trend['chart']['points']) > 1)
+                                <polyline class="trend-line" points="{{ $trend['chart']['polyline'] }}" />
+                            @endif
+                            @foreach ($trend['chart']['points'] as $point)
+                                <circle class="trend-point" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="5">
+                                    <title>{{ $point['label'] }}: {{ number_format($point['value'], 1) }} {{ $trend['unit'] }}</title>
+                                </circle>
+                            @endforeach
+                            @if (count($trend['chart']['points']) === 1)
+                                <text class="trend-date-label" x="200" y="218" text-anchor="middle">{{ $trend['chart']['points'][0]['label'] }}</text>
+                            @else
+                                <text class="trend-date-label" x="50" y="218">{{ $trend['chart']['points'][0]['label'] }}</text>
+                                <text class="trend-date-label" x="350" y="218" text-anchor="end">{{ $trend['chart']['points'][count($trend['chart']['points']) - 1]['label'] }}</text>
+                            @endif
+                        </svg>
+                    @else
+                        <div class="trend-empty">{{ $trend['emptyMessage'] }}</div>
+                    @endif
+                </article>
+            @endforeach
+        </div>
+    </section>
 
     <div class="hist">
         <div style="display:flex;justify-content:space-between;align-items:center;">

@@ -26,15 +26,17 @@
             <h3>{{ $plan['title'] }}</h3><p>{{ $plan['subtitle'] }}</p>
             <div class="goal-kcal">{{ number_format($plan['calories']) }} <span>kcal</span></div><div style="font-size:10px;color:#647573">{{ $plan['badge'] }}</div>
             <div class="macros"><div>Protein<strong>{{ $plan['protein'] }} g</strong></div><div>Carbs<strong>{{ $plan['carbs'] }} g</strong></div><div>Fats<strong>{{ $plan['fats'] }} g</strong></div></div>
+            <label style="display:block;margin-top:12px;font-size:11px;color:#647573" for="target_weight_{{ $plan['key'] }}">Target weight (kg, optional)</label>
+            <input id="target_weight_{{ $plan['key'] }}" name="target_weight" type="number" min="1" max="500" step="0.1" value="{{ old('target_weight', $goal?->target_weight) }}" style="width:100%;border:1px solid #dce7e5;border-radius:8px;padding:9px">
             <button class="goal-btn" type="submit">{{ $active?'Selected goal':'Choose '.strtolower($plan['title']) }}</button>
         </form>
         @endforeach
     </div>
     @else
     <div style="background:#fff;border:1px solid #dce7e5;border-radius:12px;padding:32px;text-align:center;max-width:680px">
-        <h3 style="margin-bottom:8px">Complete a body scan first</h3>
-        <p style="font-size:13px;color:#647573;margin-bottom:18px">Daily macros and goal targets require your age, height, and weight.</p>
-        <a class="goal-btn" style="display:inline-block;text-decoration:none;width:auto;padding:10px 16px;color:#fff;background:#278f80;border-color:#278f80" href="{{ route('measurements') }}">Go to measurements</a>
+        <h3 style="margin-bottom:8px">Complete your profile and measurements</h3>
+        <p style="font-size:13px;color:#647573;margin-bottom:18px">Daily macro estimates require your age, height, weight, and a selected calorie formula. BMI itself uses height and weight only.</p>
+        <a class="goal-btn" style="display:inline-block;text-decoration:none;width:auto;padding:10px 16px;color:#fff;background:#278f80;border-color:#278f80" href="{{ route('account') }}">Update account or add a manual measurement</a>
     </div>
     @endif
 </div>

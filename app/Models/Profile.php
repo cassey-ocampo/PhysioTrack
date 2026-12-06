@@ -10,6 +10,7 @@ class Profile extends Model
         'user_id',
         'name',
         'birth_date',
+        'bmr_sex',
         'height_cm',
         'primary_sensor_id',
     ];

@@ -60,6 +60,13 @@ body {
     display: block;
 }
 
+.brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
 .brand-name h2 {
     font-size: clamp(16px, 1.5vw, 18px);
     font-weight: 700;
@@ -589,8 +596,7 @@ body {
 .app-container { display:flex; min-height:100vh; }
 .sidebar { width:190px; background:#103438; color:#fff; padding:18px 12px; display:flex; flex-direction:column; flex-shrink:0; }
 .sidebar .brand { gap:8px; width:auto; justify-content:flex-start; margin:0 0 18px; padding:0 6px; }
-.sidebar .brand-icon { width:34px;height:34px;background:#278f80;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff; }
-.sidebar .brand-icon svg { width:18px;height:18px; }
+.sidebar .brand-icon { width:34px;height:34px;object-fit:contain;display:block; }
 .sidebar .brand > span:last-child { color:#fff;font-size:15px;font-weight:700; }
 .nav-label { font-size:9px;color:#91aaa7;letter-spacing:.08em;margin:10px 8px 6px;font-weight:700; }
 .navigation { display:flex;flex-direction:column;gap:3px; }

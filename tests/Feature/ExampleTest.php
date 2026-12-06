@@ -34,7 +34,7 @@ class ExampleTest extends TestCase
         $response = $this->actingAs($user)->get('/goals');
 
         $response->assertOk();
-        $response->assertSee('Complete a body scan first');
+        $response->assertSee('Complete your profile and measurements');
         $response->assertDontSee('Lose Fat');
     }
 

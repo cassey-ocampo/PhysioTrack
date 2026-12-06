@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Account | PhysioTrack</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/register.css">
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -14,12 +15,7 @@
     <header class="navbar">
         <a href="/" class="brand">
             <div class="brand-logo" aria-hidden="true">
-                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="18" cy="18" r="16.5" stroke="#8AD3BE" stroke-width="1.5"/>
-                    <path d="M5 22C9.5 22 12 15 17 15C21.5 15 23.5 21 29.5 13" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M26.5 12.5L30 12.5L29.5 16" stroke="#8AD3BE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M6 25.5C11.5 27.5 22.5 27.5 30 24.5" stroke="#8AD3BE" stroke-width="1.3" stroke-linecap="round"/>
-                </svg>
+                <img src="/physiotrack-logo.png" alt="PhysioTrack">
             </div>
             <div class="brand-name">
                 <h2>PhysioTrack</h2>

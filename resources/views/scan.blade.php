@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scanning | PhysioTrack</title><link rel="stylesheet" href="/physiotrack.css?v={{ filemtime(public_path('physiotrack.css')) }}"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@latest"></script>
+<title>Scanning | PhysioTrack</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="stylesheet" href="/physiotrack.css?v={{ filemtime(public_path('physiotrack.css')) }}"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-<header class="navbar"><a class="brand" href="{{ route('welcome') }}"><span class="brand-logo"><i data-lucide="activity" style="width:34px;height:34px"></i></span><span class="brand-name"><h2>PhysioTrack</h2><span>PERSONAL HEALTH</span></span></a><nav class="nav-links"><span style="color:#c5d7d4;font-size:12px">Guest session</span><a href="{{ route('login.page') }}" style="background:#fff;color:#18383c;padding:10px 24px;border-radius:8px">Log in</a></nav></header>
+<header class="navbar"><a class="brand" href="{{ route('welcome') }}"><span class="brand-logo"><img src="/physiotrack-logo.png" alt="PhysioTrack"></span><span class="brand-name"><h2>PhysioTrack</h2><span>PERSONAL HEALTH</span></span></a><nav class="nav-links"><span style="color:#c5d7d4;font-size:12px">Guest session</span><a href="{{ route('login.page') }}" style="background:#fff;color:#18383c;padding:10px 24px;border-radius:8px">Log in</a></nav></header>
 <main class="login-section" style="display:block;padding:48px clamp(16px,6vw,96px)">
 <a href="{{ route('welcome') }}" style="color:#278f80;text-decoration:none;font-size:13px;font-weight:600">&larr; Back to home</a>
 <h1 style="margin-top:28px;margin-bottom:8px">Your scan is in progress</h1><p style="color:#71898b;margin-bottom:24px">Stay centered on the platform and hold still.</p>

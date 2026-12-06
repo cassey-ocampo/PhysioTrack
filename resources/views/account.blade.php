@@ -20,7 +20,8 @@
 .save-btn { background:#278f80; color:#fff; margin-top:12px; }
 .edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
 .account-field label { display:block; font-size:12px; font-weight:600; color:#29484a; margin-bottom:6px; }
-.account-field input { width:100%; border:1px solid #dce7e5; border-radius:8px; padding:10px 12px; }
+.account-field input, .account-field select { width:100%; border:1px solid #dce7e5; border-radius:8px; padding:10px 12px; }
+.field-error { color:#b42318; font-size:12px; margin-top:5px; }
 .status { color:#278f80; font-size:13px; margin-bottom:10px; }
 @media(max-width:700px){ .edit-grid{grid-template-columns:1fr;} .logout-card{align-items:flex-start;flex-direction:column;} }
 </style>
@@ -47,11 +48,41 @@
                     <input id="birth_date" name="birth_date" type="date" max="{{ now()->toDateString() }}" min="{{ now()->subYears(120)->toDateString() }}" value="{{ old('birth_date', $profile?->birth_date) }}" required>
                 </div>
                 <div class="account-field">
+                    <label for="bmr_sex">Sex used for calorie estimates</label>
+                    <select id="bmr_sex" name="bmr_sex">
+                        <option value="">Choose if you want personalized calorie estimates</option>
+                        <option value="female" @selected(old('bmr_sex', $profile?->bmr_sex) === 'female')>Female formula</option>
+                        <option value="male" @selected(old('bmr_sex', $profile?->bmr_sex) === 'male')>Male formula</option>
+                    </select>
+                </div>
+                <div class="account-field">
                     <label for="primary_sensor_id">Primary sensor</label>
                     <input id="primary_sensor_id" name="primary_sensor_id" value="{{ old('primary_sensor_id', $profile?->primary_sensor_id ?? 'physiotrack-01') }}">
                 </div>
             </div>
+            <p style="margin-top:10px">This setting selects the sex-specific Mifflin–St Jeor formula for estimated calories. It is optional; macro estimates stay hidden until it is selected.</p>
             <button class="save-btn" type="submit">Save changes</button>
+        </form>
+    </div>
+
+    <div class="account-card">
+        <h3>Manual measurement</h3>
+        <p>Use this if the sensor could not measure you or returned an error. Saving creates a personal measurement and updates your profile height.</p>
+        <form method="POST" action="{{ route('measurements.manual.store') }}">
+            @csrf
+            <div class="edit-grid">
+                <div class="account-field">
+                    <label for="measurement_height_cm">Height (cm)</label>
+                    <input id="measurement_height_cm" name="measurement_height_cm" type="number" min="50" max="300" step="0.1" value="{{ old('measurement_height_cm', $latest?->height ?? $profile?->height_cm) }}" required>
+                    @error('measurement_height_cm') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+                <div class="account-field">
+                    <label for="measurement_weight_kg">Weight (kg)</label>
+                    <input id="measurement_weight_kg" name="measurement_weight_kg" type="number" min="1" max="500" step="0.1" value="{{ old('measurement_weight_kg', $latest?->weight) }}" required>
+                    @error('measurement_weight_kg') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+            </div>
+            <button class="save-btn" type="submit">Save manual measurement</button>
         </form>
     </div>
 
@@ -71,7 +102,7 @@
             <h3>Log out</h3>
             <p>Log out when you're finished. Your saved measurements will still be here next time.</p>
         </div>
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Are you sure you want to log out?');">
             @csrf
             <button class="logout-btn" type="submit">Log out</button>
         </form>

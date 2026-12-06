@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PhysioTrack | Personal Health</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="/physiotrack.css?v={{ filemtime(public_path('physiotrack.css')) }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +14,7 @@
 <div class="pt-welcome-shell">
     <header class="navbar">
         <a class="brand" href="{{ route('welcome') }}">
-            <span class="brand-logo"><i data-lucide="activity" style="width:34px;height:34px"></i></span>
+            <span class="brand-logo"><img src="/physiotrack-logo.png" alt="PhysioTrack"></span>
             <span class="brand-name"><h2>PhysioTrack</h2><span>PERSONAL HEALTH</span></span>
         </a>
         <nav class="nav-links">
