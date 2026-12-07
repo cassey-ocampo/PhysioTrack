@@ -21,6 +21,12 @@
     .scan-right { padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .scan-btn { background: #1d7369; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .scan-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .manual-entry { background: #fff; border: 1px solid #dce7e5; border-radius: 12px; padding: 18px; }
+    .manual-entry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .manual-entry-field label { display: block; margin-bottom: 6px; color: #29484a; font-size: 12px; font-weight: 600; }
+    .manual-entry-field input { width: 100%; border: 1px solid #dce7e5; border-radius: 8px; padding: 10px 12px; }
+    .manual-entry-btn { margin-top: 14px; background: #1d7369; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .manual-entry-error { color: #b42318; font-size: 12px; margin-top: 5px; }
     .grid-4 { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)) 1.5fr; gap: 14px; }
     .box { background: #fff; border: 1px solid #dce7e5; border-radius: 12px; padding: 16px; }
     .box.dark { background: #0b3332; color: #fff; border-color: #0b3332; }
@@ -49,28 +55,51 @@
     .trend-empty { color: #647573; font-size: 13px; padding: 28px 8px; text-align: center; }
     @media (max-width: 960px) { .scan-card { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 760px) { .trend-charts { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .manual-entry-fields { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .trend-summary { grid-template-columns: 1fr; } }
 </style>
 
 <div class="m-page">
     <div class="scan-card">
         <div class="scan-left">
-            <div class="scan-tag">Sensor Disconnected</div>
+            <div class="scan-tag">Sensor disconnected</div>
             <div class="scan-box">
                 <div style="font-weight:700;">{{ $sensorId ?? 'No sensor connected' }}</div>
                 <div class="muted">{{ $latest ? 'Last reading ' . $latest->created_at?->diffForHumans() : 'Awaiting sensor data' }}</div>
             </div>
-            <div class="muted" id="scanStatusText">Stand centered &middot; Hold still for 5 sec</div>
+            <div class="muted" id="scanStatusText" role="status">Sensor is not connected. Check the sensor connection or use manual entry below.</div>
         </div>
         <div class="scan-right">
             <div>
-                <div class="scan-tag">Quick Body Scan</div>
+                <div class="scan-tag">Body scan unavailable</div>
                 <h2 style="margin:4px 0;">Measure height &amp; weight</h2>
-                <div class="muted">Step onto the sensor barefoot and stand tall. Measurements and BMI update automatically.</div>
+                <div class="muted">The scan countdown is available when a working sensor connection is detected.</div>
             </div>
-            <button type="button" id="scanBtn" class="scan-btn" onclick="triggerScanUI()">Start body scan</button>
+            <button type="button" id="scanBtn" class="scan-btn" disabled aria-describedby="scanStatusText">Sensor unavailable</button>
         </div>
     </div>
+
+    <section class="manual-entry" aria-labelledby="manual-entry-heading">
+        <h3 id="manual-entry-heading">Add measurements manually</h3>
+        <p class="muted">Save height and weight to your account when a sensor is unavailable.</p>
+        <form method="POST" action="{{ route('measurements.manual.store') }}">
+            @csrf
+            <input type="hidden" name="return_to" value="measurements">
+            <div class="manual-entry-fields">
+                <div class="manual-entry-field">
+                    <label for="measurement_height_cm">Height (cm)</label>
+                    <input id="measurement_height_cm" name="measurement_height_cm" type="number" min="50" max="300" step="0.1" value="{{ old('measurement_height_cm', $latest?->height ?? $profile?->height_cm) }}" required>
+                    @error('measurement_height_cm') <div class="manual-entry-error">{{ $message }}</div> @enderror
+                </div>
+                <div class="manual-entry-field">
+                    <label for="measurement_weight_kg">Weight (kg)</label>
+                    <input id="measurement_weight_kg" name="measurement_weight_kg" type="number" min="1" max="500" step="0.1" value="{{ old('measurement_weight_kg', $latest?->weight) }}" required>
+                    @error('measurement_weight_kg') <div class="manual-entry-error">{{ $message }}</div> @enderror
+                </div>
+            </div>
+            <button class="manual-entry-btn" type="submit">Save measurement</button>
+        </form>
+    </section>
 
     <div>
         <h3 style="margin-bottom:10px;">Current measurements</h3>
@@ -218,38 +247,4 @@
     </div>
 </div>
 
-<script>
-let scanInterval = null;
-
-function triggerScanUI() {
-    const btn = document.getElementById('scanBtn');
-    const statusText = document.getElementById('scanStatusText');
-    if (!btn || scanInterval) return;
-
-    let secondsLeft = 5;
-    btn.disabled = true;
-    btn.textContent = `Scanning (${secondsLeft}s)...`;
-    if (statusText) {
-        statusText.textContent = `Hold still... ${secondsLeft}s remaining`;
-    }
-
-    scanInterval = setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft > 0) {
-            btn.textContent = `Scanning (${secondsLeft}s)...`;
-            if (statusText) {
-                statusText.textContent = `Hold still... ${secondsLeft}s remaining`;
-            }
-        } else {
-            clearInterval(scanInterval);
-            scanInterval = null;
-            btn.textContent = 'Updating...';
-            if (statusText) {
-                statusText.textContent = 'Refreshing latest reading...';
-            }
-            window.location.reload();
-        }
-    }, 1000);
-}
-</script>
 @endsection

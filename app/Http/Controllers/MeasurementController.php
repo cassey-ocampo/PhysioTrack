@@ -205,6 +205,7 @@ class MeasurementController extends Controller
         $validated = $request->validate([
             'measurement_height_cm' => ['required', 'numeric', 'min:50', 'max:300'],
             'measurement_weight_kg' => ['required', 'numeric', 'min:1', 'max:500'],
+            'return_to' => ['nullable', 'in:account,measurements'],
         ]);
 
         $user = $request->user();
@@ -226,7 +227,7 @@ class MeasurementController extends Controller
             ]);
         });
 
-        return redirect()->route('account')->with('status', 'Manual height and weight saved.');
+        return redirect()->route($validated['return_to'] ?? 'account')->with('status', 'Manual height and weight saved.');
     }
 
     private function calculateBmi(float $weightKg, float $heightCm): float

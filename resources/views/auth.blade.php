@@ -37,7 +37,7 @@
                     @csrf
                     <div class="form-group"><label for="email">Email address</label><div class="input-wrapper"><i data-lucide="mail" class="input-icon"></i><input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="name@company.com" required></div></div>
                     <div class="form-group"><label for="password">Password</label><div class="input-wrapper"><i data-lucide="lock" class="input-icon"></i><input id="password" name="password" type="password" placeholder="••••••••" required><button type="button" class="password-toggle" onclick="togglePassword('password')"><i data-lucide="eye"></i></button></div></div>
-                    <div class="form-options"><label class="remember-me"><input type="checkbox" name="remember" {{ old('remember')?'checked':'' }}> Remember me</label><a class="forgot-password" href="{{ route('help') }}">Forgot password?</a></div>
+                    <div class="form-options"><label class="remember-me"><input type="checkbox" name="remember" value="1" {{ old('remember')?'checked':'' }}> Remember me</label><a class="forgot-password" href="{{ route('help') }}">Forgot password?</a></div>
                     <button class="signin-button" type="submit">Sign in</button>
                 </form>
                 <div class="divider"><span></span><p>OR</p><span></span></div>

@@ -76,7 +76,6 @@ class ManualMeasurementTest extends TestCase
             'birth_date' => '1990-01-01',
             'height_cm' => 180,
             'bmr_sex' => 'male',
-            'primary_sensor_id' => 'sensor-one',
         ]);
 
         $response->assertRedirectToRoute('account');
@@ -87,16 +86,75 @@ class ManualMeasurementTest extends TestCase
         ]);
     }
 
-    public function test_account_page_offers_manual_measurement_and_calculation_formula_controls(): void
+    public function test_account_page_shows_calorie_formula_options_without_manual_measurement_entry(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get(route('account'));
 
         $response->assertOk();
-        $response->assertSee('Save manual measurement');
+        $response->assertDontSee('Save manual measurement');
         $response->assertSee('Female formula');
         $response->assertSee('Male formula');
+    }
+
+    public function test_measurements_page_offers_manual_height_and_weight_entry(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('measurements'));
+
+        $response->assertOk();
+        $response->assertSee('Add measurements manually');
+        $response->assertSee('name="measurement_height_cm"', false);
+        $response->assertSee('name="measurement_weight_kg"', false);
+        $response->assertSee('Sensor is not connected. Check the sensor connection or use manual entry below.');
+        $response->assertSee('Sensor unavailable');
+        $response->assertSee('id="scanBtn" class="scan-btn" disabled', false);
+    }
+
+    public function test_manual_measurement_from_measurements_returns_to_measurements(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('measurements.manual.store'), [
+            'measurement_height_cm' => 180,
+            'measurement_weight_kg' => 80,
+            'return_to' => 'measurements',
+        ]);
+
+        $response->assertRedirectToRoute('measurements');
+        $this->assertDatabaseHas('measurements', [
+            'user_id' => $user->id,
+            'height' => 180,
+            'weight' => 80,
+            'sensor_id' => 'manual-entry',
+        ]);
+    }
+
+    #[DataProvider('dashboardGreetingCases')]
+    public function test_dashboard_greeting_uses_local_time_and_first_name(string $dateTime, string $greeting): void
+    {
+        $this->travelTo(Carbon::parse($dateTime, 'Asia/Manila'));
+        $user = User::factory()->create(['name' => 'Jamie Lee']);
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSeeInOrder([
+            '<h2>'.$greeting.', Jamie</h2>',
+            '<h1>'.$greeting.', Jamie</h1>',
+        ], false);
+    }
+
+    public static function dashboardGreetingCases(): array
+    {
+        return [
+            'morning' => ['2026-12-07 11:59:00', 'Good morning'],
+            'afternoon starts at noon' => ['2026-12-07 12:00:00', 'Good afternoon'],
+            'afternoon' => ['2026-12-07 17:59:00', 'Good afternoon'],
+            'evening starts at six' => ['2026-12-07 18:00:00', 'Good evening'],
+        ];
     }
 
     #[DataProvider('bmrCalculationCases')]
@@ -136,7 +194,16 @@ class ManualMeasurementTest extends TestCase
 
     public function test_goal_choice_saves_the_optional_target_weight_and_daily_macros(): void
     {
+        $this->travelTo(Carbon::parse('2026-12-06 12:00:00'));
+
         $user = User::factory()->create();
+        Profile::create([
+            'user_id' => $user->id,
+            'name' => $user->name,
+            'birth_date' => '1990-01-01',
+            'bmr_sex' => 'female',
+            'primary_sensor_id' => 'sensor-one',
+        ]);
         Measurement::create([
             'user_id' => $user->id,
             'height' => 180,
@@ -145,7 +212,7 @@ class ManualMeasurementTest extends TestCase
             'sensor_id' => 'manual-entry',
         ]);
 
-        $response = $this->actingAs($user)->post(route('goals.update'), [
+        $response = $this->actingAs($user)->from(route('goals'))->post(route('goals.update'), [
             'goal_type' => 'maintain',
             'target_weight' => 72.5,
             'daily_calories' => 2000,
@@ -154,13 +221,26 @@ class ManualMeasurementTest extends TestCase
             'daily_fats_g' => 60,
         ]);
 
-        $response->assertRedirectToRoute('dashboard');
+        $response->assertRedirectToRoute('goals');
         $this->assertDatabaseHas('goals', [
             'user_id' => $user->id,
+            'goal_type' => 'maintain',
             'target_weight' => 72.5,
-            'daily_calories' => 2000,
-            'daily_protein_g' => 120,
+            'daily_calories' => 2178,
+            'daily_protein_g' => 144,
+            'daily_carbs_g' => 248,
+            'daily_fats_g' => 68,
         ]);
+
+        $goalsPage = $this->get(route('goals'));
+
+        $goalsPage->assertOk();
+        $goalsPage->assertSee('Your selected plan');
+        $goalsPage->assertSee('Recalculated using age 36, height 180.0 cm, and weight 80.0 kg.');
+        $goalsPage->assertSee('2,178');
+        $goalsPage->assertSee('144 g');
+        $goalsPage->assertSee('248 g');
+        $goalsPage->assertSee('68 g');
     }
 
     public function test_goal_page_explains_when_a_calculation_formula_is_missing(): void

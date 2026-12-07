@@ -22,7 +22,7 @@
                 <a href="{{ route('dashboard') }}">Dashboard</a>
             @else
                 <a href="{{ route('login.page') }}" style="background:#fff;color:#18383c;padding:10px 24px;border-radius:8px">Log in</a>
-                <a href="{{ route('scan') }}" style="background:#278f80;color:#fff;padding:10px 24px;border-radius:8px">Scan as guest</a>
+                <a href="{{ route('scan') }}" style="background:#278f80;color:#fff;padding:10px 24px;border-radius:8px">Continue as guest</a>
             @endauth
         </nav>
     </header>
@@ -32,16 +32,16 @@
             <div style="width:100%;max-width:1080px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:70px">
                 <div>
                     <p style="color:#278f80;font-size:11px;font-weight:800;letter-spacing:.12em;margin-bottom:18px">PERSONAL HEALTH, SIMPLIFIED</p>
-                    <h1 style="font-size:48px;line-height:1.12;margin-bottom:18px;max-width:620px">Your health journey<br>starts with one scan.</h1>
-                    <p style="font-size:16px;color:#71898b;max-width:560px;margin-bottom:24px">Get a quick view of your body mass index. Step onto the sensor, add your age, and see your BMI.</p>
+                    <h1 style="font-size:48px;line-height:1.12;margin-bottom:18px;max-width:620px">Your health journey<br>starts with a simple BMI check.</h1>
+                    <p style="font-size:16px;color:#71898b;max-width:560px;margin-bottom:24px">Get a quick BMI estimate from your height and weight. Guest checks stay private and are not saved to an account.</p>
                     <div style="display:flex;gap:12px;flex-wrap:wrap">
                         <a class="signin-button" href="{{ route('scan') }}" style="width:auto;height:auto;text-decoration:none;padding:12px 20px">Check my BMI</a>
                         <a href="{{ route('login.page') }}" style="border:1px solid #dce7e5;border-radius:8px;background:#fff;color:#294447;text-decoration:none;padding:11px 20px;font-size:14px;font-weight:600">Log in to my account</a>
                     </div>
-                    <p style="font-size:12px;color:#91a5a5;margin-top:20px">Guest access shows BMI only. Your dashboard stays private.</p>
+                    <p style="font-size:12px;color:#91a5a5;margin-top:20px">Guest BMI checks are temporary and are not saved to an account.</p>
                 </div>
                 <aside style="background:#103438;border-radius:18px;color:#fff;padding:38px 36px;min-height:320px">
-                    <p style="font-size:28px;line-height:1.25;font-weight:700">One scan.<br>One clear number.</p>
+                    <p style="font-size:28px;line-height:1.25;font-weight:700">Two measurements.<br>One clear number.</p>
                     <div style="margin-top:48px">
                         <p style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#b7cdca">Body Mass Index</p>
                         <p style="font-size:13px;color:#c4d5d2;margin-top:10px;max-width:420px">A numerical estimate of body fat based on a person's height and weight. Healthcare providers use it as a general screening tool for body size.</p>

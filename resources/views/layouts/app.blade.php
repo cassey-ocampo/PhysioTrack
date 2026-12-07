@@ -78,7 +78,11 @@
 
         <div class="sidebar-bottom">
             <a class="profile {{ request()->routeIs('account') ? 'active' : '' }}" href="{{ route('account') }}">
-                <div class="avatar">{{ $initials ?: 'PT' }}</div>
+                @if ($sidebarProfilePhotoUrl)
+                    <img class="avatar" src="{{ $sidebarProfilePhotoUrl }}" alt="">
+                @else
+                    <div class="avatar">{{ $initials ?: 'PT' }}</div>
+                @endif
                 <div>
                     <strong>{{ $userName }}</strong>
                     <small>Personal Account</small>

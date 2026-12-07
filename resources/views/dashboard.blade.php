@@ -10,12 +10,20 @@
     $macroPlans = $macroPlans ?? [];
     $savedGoalType = $goal?->goal_type ?: null;
     $activePlanKey = request('show_all') ? null : $savedGoalType;
+    $dashboardName = $profile?->name ?? auth()->user()?->name ?? 'PhysioTrack User';
+    $firstName = collect(preg_split('/\s+/', trim($dashboardName)))->filter()->first() ?: 'PhysioTrack';
+    $hour = now()->hour;
+    $greeting = match (true) {
+        $hour < 12 => 'Good morning',
+        $hour < 18 => 'Good afternoon',
+        default => 'Good evening',
+    };
 @endphp
 
 @extends('layouts.app')
 
 @section('title', 'Overview | PhysioTrack')
-@section('page-title', 'Good morning, ' . ($profile?->name ?? auth()->user()?->name ?? 'PhysioTrack User'))
+@section('page-title', $greeting.', '.$firstName)
 
 @section('content')
 <style>
@@ -174,7 +182,7 @@
 <div class="dash-wrap">
     <div class="dash-top">
         <div>
-            <h1>Good morning, {{ $profile?->name ?? auth()->user()?->name ?? 'PhysioTrack User' }}</h1>
+            <h1>{{ $greeting }}, {{ $firstName }}</h1>
             <div class="dash-sub">Here's your health snapshot for {{ now()->format('l, F j') }}.</div>
         </div>
         <div class="sync-pill">
