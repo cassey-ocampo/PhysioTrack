@@ -267,31 +267,120 @@ class ManualMeasurementTest extends TestCase
         $response->assertDontSee('Lose Fat');
     }
 
-    public function test_sensor_post_requires_an_explicit_account_instead_of_defaulting_to_user_three(): void
+    public function test_sensor_post_requires_authentication(): void
     {
-        $user = User::factory()->create();
-
         $response = $this->postJson('/api/measurements', [
             'weight' => 80,
             'height' => 180,
-            'sensor_id' => 'sensor-one',
         ]);
 
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors('user_id');
+        $response->assertUnauthorized();
         $this->assertDatabaseCount('measurements', 0);
+    }
 
-        $response = $this->postJson('/api/measurements', [
-            'user_id' => $user->id,
+    public function test_sensor_post_saves_to_the_token_owner_and_ignores_a_client_account_id(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $token = $user->createToken('ESP-12E', ['measurements:create'])->plainTextToken;
+
+        $response = $this->withToken($token)->postJson('/api/measurements', [
+            'user_id' => $otherUser->id,
             'weight' => 80,
             'height' => 180,
-            'sensor_id' => 'sensor-one',
         ]);
 
         $response->assertCreated();
+        $response->assertJsonPath('user_id', $user->id);
+        $response->assertJsonPath('sensor_id', 'esp-12e');
         $this->assertDatabaseHas('measurements', [
             'user_id' => $user->id,
             'bmi' => 24.7,
         ]);
+        $this->assertDatabaseMissing('measurements', [
+            'user_id' => $otherUser->id,
+        ]);
+    }
+
+    public function test_sensor_post_rejects_tokens_without_measurement_permission(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('Read-only', ['profile:read'])->plainTextToken;
+
+        $response = $this->withToken($token)->postJson('/api/measurements', [
+            'weight' => 80,
+            'height' => 180,
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseCount('measurements', 0);
+    }
+
+    public function test_sensor_post_rejects_invalid_measurement_values(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('ESP-12E', ['measurements:create'])->plainTextToken;
+
+        $response = $this->withToken($token)->postJson('/api/measurements', [
+            'weight' => 80,
+            'height' => 0,
+        ]);
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('height');
+        $this->assertDatabaseCount('measurements', 0);
+    }
+
+    public function test_sensor_settings_can_issue_display_and_revoke_the_device_token(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('sensors.token.create'));
+
+        $response->assertRedirectToRoute('sensors');
+        $response->assertSessionHas('espToken');
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+            'name' => 'ESP-12E',
+            'abilities' => '["measurements:create"]',
+        ]);
+
+        $plainTextToken = $response->getSession()->get('espToken');
+        $sensorsPage = $this->get(route('sensors'));
+
+        $sensorsPage->assertOk();
+        $sensorsPage->assertSee('Connect your ESP-12E');
+        $sensorsPage->assertSee('/api/measurements');
+        $sensorsPage->assertSee('Authorization: Bearer YOUR_DEVICE_TOKEN');
+        $this->assertIsString($plainTextToken);
+        $sensorsPage->assertSee($plainTextToken);
+        $sensorsPage->assertSee('Token ready; awaiting the first reading.');
+        $sensorsPage->assertSessionMissing('espToken');
+
+        $deviceResponse = $this->withToken($plainTextToken)->postJson('/api/measurements', [
+            'height' => 175.5,
+            'weight' => 72.4,
+        ]);
+
+        $deviceResponse->assertCreated();
+        $this->assertDatabaseHas('measurements', [
+            'user_id' => $user->id,
+            'sensor_id' => 'esp-12e',
+            'height' => 175.5,
+            'weight' => 72.4,
+        ]);
+
+        $updatedSensorsPage = $this->get(route('sensors'));
+        $updatedSensorsPage->assertSee('Last reading received');
+
+        $revokeResponse = $this->delete(route('sensors.token.destroy'));
+
+        $revokeResponse->assertRedirectToRoute('sensors');
+        $revokeResponse->assertSessionHas('status', 'ESP-12E access revoked.');
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+            'name' => 'ESP-12E',
+        ]);
+
     }
 }

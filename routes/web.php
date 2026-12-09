@@ -8,6 +8,7 @@ use App\Models\Profile;
 use App\Services\MacroPlanCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -106,12 +107,36 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/sensors', function () {
         $userId = auth()->id();
+        $user = auth()->user();
 
         return view('sensors', [
             'profile' => Profile::where('user_id', $userId)->first(),
             'latest' => Measurement::where('user_id', $userId)->latest()->first(),
+            'espLastMeasurement' => Measurement::where('user_id', $userId)
+                ->where('sensor_id', 'esp-12e')
+                ->latest()
+                ->first(),
+            'espTokenConfigured' => $user->tokens()->where('name', 'ESP-12E')->exists(),
+            'apiEndpoint' => url('/api/measurements'),
         ]);
     })->name('sensors');
+
+    Route::post('/sensors/token', function (Request $request) {
+        $plainTextToken = DB::transaction(function () use ($request): string {
+            $user = $request->user();
+            $user->tokens()->where('name', 'ESP-12E')->delete();
+
+            return $user->createToken('ESP-12E', ['measurements:create'])->plainTextToken;
+        });
+
+        return redirect()->route('sensors')->with('espToken', $plainTextToken);
+    })->name('sensors.token.create');
+
+    Route::delete('/sensors/token', function (Request $request) {
+        $request->user()->tokens()->where('name', 'ESP-12E')->delete();
+
+        return redirect()->route('sensors')->with('status', 'ESP-12E access revoked.');
+    })->name('sensors.token.destroy');
 
     Route::get('/account', function () {
         $userId = auth()->id();

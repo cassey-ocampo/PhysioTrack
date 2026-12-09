@@ -182,19 +182,21 @@ class MeasurementController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $user = $request->user();
+
+        abort_unless($user->tokenCan('measurements:create'), 403);
+
         $validated = $request->validate([
             'weight' => ['required', 'numeric', 'min:1', 'max:500'],
             'height' => ['required', 'numeric', 'min:50', 'max:300'],
-            'sensor_id' => ['required', 'string'],
-            'user_id' => ['required', 'integer', 'exists:users,id'],
         ]);
 
         $measurement = Measurement::create([
-            'user_id' => (int) $validated['user_id'],
+            'user_id' => $user->id,
             'weight' => $validated['weight'],
             'height' => $validated['height'],
             'bmi' => $this->calculateBmi((float) $validated['weight'], (float) $validated['height']),
-            'sensor_id' => $validated['sensor_id'],
+            'sensor_id' => 'esp-12e',
         ]);
 
         return response()->json($measurement, 201);

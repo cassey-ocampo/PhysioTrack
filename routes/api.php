@@ -8,4 +8,6 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::post('/measurements', [MeasurementController::class, 'store']);
+Route::post('/measurements', [MeasurementController::class, 'store'])
+    ->middleware('auth:sanctum')
+    ->name('measurements.store');
