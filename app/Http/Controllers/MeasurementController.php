@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MeasurementController extends Controller
@@ -25,13 +26,25 @@ class MeasurementController extends Controller
         $recent = Measurement::where('user_id', $userId)->latest()->take(5)->get();
         $goal = Goal::where('user_id', $userId)->latest()->first();
 
-        $previous = Measurement::where('user_id', $userId)->latest()->skip(1)->first();
-        $weightDelta = ($latest && $previous) ? round($latest->weight - $previous->weight, 1) : null;
+        $previousWeight = $latest?->weight !== null
+            ? Measurement::where('user_id', $userId)
+                ->whereNotNull('weight')
+                ->where('id', '!=', $latest->id)
+                ->latest()
+                ->first()
+            : null;
+        $weightDelta = $latest?->weight !== null && $previousWeight
+            ? round((float) $latest->weight - (float) $previousWeight->weight, 1)
+            : null;
 
-        $weight = $latest ? (float) $latest->weight : null;
-        $height = $latest ? (float) $latest->height : ($profile?->height_cm !== null ? (float) $profile->height_cm : null);
+        $weight = $latest
+            ? ($latest->weight !== null ? (float) $latest->weight : null)
+            : null;
+        $height = $latest
+            ? ($latest->height !== null ? (float) $latest->height : null)
+            : ($profile?->height_cm !== null ? (float) $profile->height_cm : null);
         $age = $profile?->birth_date ? Carbon::parse($profile->birth_date)->age : null;
-        $bmi = $weight && $height ? $this->calculateBmi($weight, $height) : null;
+        $bmi = $latest?->bmi !== null ? (float) $latest->bmi : null;
 
         $macroPlans = [];
 
@@ -65,22 +78,23 @@ class MeasurementController extends Controller
             ->reverse()
             ->values();
         $latest = $trendMeasurements->last();
-        $firstTrendMeasurement = $trendMeasurements->first();
-        $lastTrendMeasurement = $trendMeasurements->last();
         $bmiTrendMeasurements = $trendMeasurements
             ->filter(fn (Measurement $measurement): bool => $measurement->bmi !== null)
             ->values();
         $firstBmiTrendMeasurement = $bmiTrendMeasurements->first();
         $lastBmiTrendMeasurement = $bmiTrendMeasurements->last();
+        $weightTrendMeasurements = $trendMeasurements
+            ->filter(fn (Measurement $measurement): bool => $measurement->weight !== null)
+            ->values();
         $trendChanges = [
-            'weight' => $trendMeasurements->count() > 1
-                ? round((float) $lastTrendMeasurement->weight - (float) $firstTrendMeasurement->weight, 1)
+            'weight' => $weightTrendMeasurements->count() > 1
+                ? round((float) $weightTrendMeasurements->last()->weight - (float) $weightTrendMeasurements->first()->weight, 1)
                 : null,
             'bmi' => $bmiTrendMeasurements->count() > 1
                 ? round((float) $lastBmiTrendMeasurement->bmi - (float) $firstBmiTrendMeasurement->bmi, 1)
                 : null,
         ];
-        $weightChart = $this->buildTrendChart($trendMeasurements, 'weight');
+        $weightChart = $this->buildTrendChart($weightTrendMeasurements, 'weight');
         $bmiChart = $this->buildTrendChart($bmiTrendMeasurements, 'bmi');
         $trendCharts = [
             [
@@ -187,15 +201,42 @@ class MeasurementController extends Controller
         abort_unless($user->tokenCan('measurements:create'), 403);
 
         $validated = $request->validate([
-            'weight' => ['required', 'numeric', 'min:1', 'max:500'],
-            'height' => ['required', 'numeric', 'min:50', 'max:300'],
+            'age' => ['required', 'integer', 'min:1', 'max:120'],
+            'height_sensor_ok' => ['required', 'boolean'],
+            'weight_sensor_ok' => ['required', 'boolean'],
+            'height' => [
+                Rule::requiredIf($request->boolean('height_sensor_ok')),
+                'nullable',
+                'numeric',
+                'min:50',
+                'max:300',
+            ],
+            'weight' => [
+                Rule::requiredIf($request->boolean('weight_sensor_ok')),
+                'nullable',
+                'numeric',
+                'min:1',
+                'max:500',
+            ],
         ]);
+
+        if (! $request->boolean('height_sensor_ok') && ! $request->boolean('weight_sensor_ok')) {
+            return response()->json([
+                'message' => 'At least one sensor must provide a valid measurement.',
+            ], 422);
+        }
+
+        $height = $request->boolean('height_sensor_ok') ? (float) $validated['height'] : null;
+        $weight = $request->boolean('weight_sensor_ok') ? (float) $validated['weight'] : null;
 
         $measurement = Measurement::create([
             'user_id' => $user->id,
-            'weight' => $validated['weight'],
-            'height' => $validated['height'],
-            'bmi' => $this->calculateBmi((float) $validated['weight'], (float) $validated['height']),
+            'age' => $validated['age'],
+            'weight' => $weight,
+            'height' => $height,
+            'bmi' => $height !== null && $weight !== null
+                ? $this->calculateBmi($weight, $height)
+                : null,
             'sensor_id' => 'esp-12e',
         ]);
 

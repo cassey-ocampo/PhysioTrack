@@ -286,8 +286,11 @@ class ManualMeasurementTest extends TestCase
 
         $response = $this->withToken($token)->postJson('/api/measurements', [
             'user_id' => $otherUser->id,
+            'age' => 34,
             'weight' => 80,
             'height' => 180,
+            'height_sensor_ok' => true,
+            'weight_sensor_ok' => true,
         ]);
 
         $response->assertCreated();
@@ -295,6 +298,7 @@ class ManualMeasurementTest extends TestCase
         $response->assertJsonPath('sensor_id', 'esp-12e');
         $this->assertDatabaseHas('measurements', [
             'user_id' => $user->id,
+            'age' => 34,
             'bmi' => 24.7,
         ]);
         $this->assertDatabaseMissing('measurements', [
@@ -308,8 +312,11 @@ class ManualMeasurementTest extends TestCase
         $token = $user->createToken('Read-only', ['profile:read'])->plainTextToken;
 
         $response = $this->withToken($token)->postJson('/api/measurements', [
+            'age' => 34,
             'weight' => 80,
             'height' => 180,
+            'height_sensor_ok' => true,
+            'weight_sensor_ok' => true,
         ]);
 
         $response->assertForbidden();
@@ -322,12 +329,76 @@ class ManualMeasurementTest extends TestCase
         $token = $user->createToken('ESP-12E', ['measurements:create'])->plainTextToken;
 
         $response = $this->withToken($token)->postJson('/api/measurements', [
+            'age' => 34,
             'weight' => 80,
             'height' => 0,
+            'height_sensor_ok' => true,
+            'weight_sensor_ok' => true,
         ]);
 
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors('height');
+        $this->assertDatabaseCount('measurements', 0);
+    }
+
+    public function test_sensor_post_saves_a_valid_sensor_and_ignores_a_failed_measurement(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('ESP-12E', ['measurements:create'])->plainTextToken;
+
+        $response = $this->withToken($token)->postJson('/api/measurements', [
+            'age' => 34,
+            'height' => null,
+            'weight' => 72.4,
+            'height_sensor_ok' => false,
+            'weight_sensor_ok' => true,
+        ]);
+
+        $response->assertCreated();
+        $response->assertJsonPath('age', 34);
+        $response->assertJsonPath('height', null);
+        $response->assertJsonPath('weight', 72.4);
+        $response->assertJsonPath('bmi', null);
+        $this->assertDatabaseHas('measurements', [
+            'user_id' => $user->id,
+            'age' => 34,
+            'height' => null,
+            'weight' => 72.4,
+            'bmi' => null,
+        ]);
+
+        $dashboard = $this->actingAs($user)->get(route('dashboard'));
+
+        $dashboard->assertOk();
+        $dashboard->assertViewHas('heightCm', null);
+        $dashboard->assertViewHas('weightKg', 72.4);
+        $dashboard->assertViewHas('bmi', null);
+
+        $history = $this->actingAs($user)->get(route('measurements'));
+
+        $history->assertOk();
+        $history->assertSee('34');
+        $history->assertSee('72.4 kg');
+        $history->assertSee('BMI trend will appear when your readings include BMI values.');
+        $history->assertViewHas('weightChart', static fn (array $chart): bool => count($chart['points']) === 1
+            && $chart['points'][0]['value'] === 72.4);
+    }
+
+    public function test_sensor_post_rejects_scans_when_both_sensors_failed(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('ESP-12E', ['measurements:create'])->plainTextToken;
+
+        $response = $this->withToken($token)->postJson('/api/measurements', [
+            'age' => 34,
+            'height' => null,
+            'weight' => null,
+            'height_sensor_ok' => false,
+            'weight_sensor_ok' => false,
+        ]);
+
+        $response->assertUnprocessable();
+        $response->assertJsonPath('message', 'At least one sensor must provide a valid measurement.');
         $this->assertDatabaseCount('measurements', 0);
     }
 
@@ -358,8 +429,11 @@ class ManualMeasurementTest extends TestCase
         $sensorsPage->assertSessionMissing('espToken');
 
         $deviceResponse = $this->withToken($plainTextToken)->postJson('/api/measurements', [
+            'age' => 34,
             'height' => 175.5,
             'weight' => 72.4,
+            'height_sensor_ok' => true,
+            'weight_sensor_ok' => true,
         ]);
 
         $deviceResponse->assertCreated();

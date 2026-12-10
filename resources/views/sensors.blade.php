@@ -31,7 +31,7 @@
 
 <section class="esp-setup" aria-labelledby="esp-setup-heading" style="margin-top:16px">
     <h3 id="esp-setup-heading">Connect your ESP-12E</h3>
-    <p>Generate a device token, then configure your ESP-12E to POST each height and weight reading to PhysioTrack.</p>
+    <p>The Arduino Uno reads the sensors and keypad; the NodeMCU connects to Wi-Fi and sends a scan to PhysioTrack when the user presses A.</p>
 
     @if (session('espToken'))
         <div class="esp-token" role="alert">
@@ -52,15 +52,18 @@
     </p>
 
     <ol>
-        <li>Connect your ESP-12E to Wi-Fi that can reach this website.</li>
-        <li>Send a JSON POST request to <code>{{ $apiEndpoint }}</code>.</li>
-        <li>Include <code>Authorization: Bearer YOUR_DEVICE_TOKEN</code> and <code>Content-Type: application/json</code>.</li>
+        <li>Generate a token here and copy it into <code>DEVICE_TOKEN</code> in the NodeMCU sketch. Keep it private; rotating or revoking it disables the old token.</li>
+        <li>Set <code>WIFI_SSID</code>, <code>WIFI_PASSWORD</code>, <code>SERVER_HOST</code>, and <code>SERVER_PORT</code> in the NodeMCU sketch. For local testing, use the computer's LAN IP (not <code>localhost</code>), run <code>php artisan serve --host=0.0.0.0 --port=8000</code>, and connect both boards and the computer to the same 2.4 GHz Wi-Fi network.</li>
+        <li>The Uno prompts for age and asks the user to step onto the platform. Press A to upload the displayed results; press B to rescan. The NodeMCU sends the JSON below to <code>{{ $apiEndpoint }}</code> with <code>Authorization: Bearer YOUR_DEVICE_TOKEN</code>.</li>
     </ol>
     <pre>{
+  "age": 34,
   "height": 175.5,
-  "weight": 72.4
+  "weight": 72.4,
+  "height_sensor_ok": true,
+  "weight_sensor_ok": true
 }</pre>
-    <p>Height is in centimeters and weight is in kilograms. Use HTTPS on a public network. For local testing, use the computer's LAN address instead of localhost.</p>
+    <p>Send <code>null</code> for a failed measurement and set its sensor flag to <code>false</code>. At least one sensor must succeed for a scan to be saved. Height is in centimeters and weight is in kilograms. The supplied NodeMCU sketch uses plain HTTP for trusted local-network testing; for a public website, use HTTPS and validate the site's trusted root certificate.</p>
 
     <div class="esp-actions">
         <form method="POST" action="{{ route('sensors.token.create') }}">

@@ -363,6 +363,7 @@
             <thead>
                 <tr>
                     <th>Date</th>
+                    <th>Age</th>
                     <th>Height</th>
                     <th>Weight</th>
                     <th>BMI</th>
@@ -373,14 +374,15 @@
                 @forelse ($recent as $row)
                     <tr>
                         <td>{{ $row->created_at?->format('M d, g:i A') }}</td>
-                        <td>{{ number_format((float) $row->height, 0) }} cm</td>
-                        <td>{{ number_format((float) $row->weight, 1) }} kg</td>
+                        <td>{{ $row->age ?? '--' }}</td>
+                        <td>{{ $row->height !== null ? number_format((float) $row->height, 0).' cm' : '--' }}</td>
+                        <td>{{ $row->weight !== null ? number_format((float) $row->weight, 1).' kg' : '--' }}</td>
                         <td><span class="bmi-dot"></span>{{ $row->bmi !== null ? number_format((float) $row->bmi, 1) : '--' }}</td>
                         <td>{{ $row->sensor_id }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; color: #647573; padding: 18px;">
+                        <td colspan="6" style="text-align: center; color: #647573; padding: 18px;">
                             No measurements recorded yet.
                         </td>
                     </tr>

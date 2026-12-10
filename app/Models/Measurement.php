@@ -8,6 +8,7 @@ class Measurement extends Model
 {
     protected $fillable = [
         'user_id',
+        'age',
         'weight',
         'height',
         'bmi',
